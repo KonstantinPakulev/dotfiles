@@ -365,10 +365,10 @@ install_opencode_bin() {
     # must not write into the symlinked ~/.bashrc.
     log "Installing opencode (--no-modify-path)..."
     if $DRY_RUN; then
-        echo "[dry-run] curl -fsSL https://opencode.ai/install | bash -s -- --no-modify-path"
+        echo "[dry-run] curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path"
         return
     fi
-    curl "${CURL_ARGS[@]+${CURL_ARGS[@]}}" -fsSL https://opencode.ai/install | bash -s -- --no-modify-path
+    curl "${CURL_ARGS[@]+${CURL_ARGS[@]}}" -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path
 }
 
 tools_main() {

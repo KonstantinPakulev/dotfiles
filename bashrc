@@ -91,3 +91,9 @@ if [ -f "$HOME/.bashrc.local" ]; then
     # shellcheck disable=SC1091
     . "$HOME/.bashrc.local"
 fi
+
+# kimi-code
+export PATH="/Users/Konstantin/.kimi-code/bin:$PATH"
+
+# OpenClaw Completion
+[ -f '/Users/Konstantin/.openclaw/completions/openclaw.bash' ] && source '/Users/Konstantin/.openclaw/completions/openclaw.bash'
