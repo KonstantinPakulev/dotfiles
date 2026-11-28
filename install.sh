@@ -6,6 +6,7 @@
 # Stages live in install/*.sh and are individually re-runnable, e.g.:
 #   ./install/tools.sh             # (re)install binaries only
 #   ./install/opencode-config.sh   # regenerate merged opencode config
+#   ./install/openclaw-config.sh   # apply repo-managed OpenClaw provider patch
 #   ./install/link.sh              # (re)link configs after pulling
 
 set -euo pipefail
@@ -182,6 +183,13 @@ opencode_config_main
 # shellcheck source=install/claude-config.sh
 source "$INSTALL_DIR/claude-config.sh"
 claude_config_main
+
+# ---------------------------------------------------------------------------
+# Stage 9: apply OpenClaw provider patch (private layer, no credentials)
+# ---------------------------------------------------------------------------
+# shellcheck source=install/openclaw-config.sh
+source "$INSTALL_DIR/openclaw-config.sh"
+openclaw_config_main
 
 # ---------------------------------------------------------------------------
 # Summary
