@@ -16,6 +16,7 @@ tmux/nvim/zellij configs — all idempotent, safe to re-run any time.
 | `config/yazi/`                     | `~/.config/yazi` (symlink; plugin contents ignored) |
 | `config/opencode/opencode.jsonc`   | `~/.config/opencode/opencode.jsonc` (generated, see below) |
 | `config/claude/settings.json`      | `~/.claude/settings.json` (generated, see below) |
+| (private) `openclaw/providers.patch.json5` | `~/.openclaw/openclaw.json` (deep-merged, see below) |
 
 Everything under `config/<app>/` mirrors the XDG layout: it deploys to
 `~/.config/<app>/`. Claude Code is the exception — it reads `~/.claude/`, not
@@ -63,6 +64,9 @@ What it does, in order:
    `config/yazi/package.toml` via `install/yazi-packages.sh`.
 7. **opencode config** — see below.
 8. **Claude Code config** — same mechanism, see below.
+9. **OpenClaw provider config** — applies the private repo's
+   `openclaw/providers.patch.json5` with `openclaw config patch --file`.
+   Skips cleanly when OpenClaw or the patch is absent.
 
 ## The private layer
 
@@ -78,6 +82,8 @@ dotfiles-private/
 │   └── opencode.jsonc    # private counterpart: providers, permissions
 ├── claude/
 │   └── settings.json     # private counterpart: model, theme, plugins
+├── openclaw/
+│   └── providers.patch.json5  # provider wiring, patched into openclaw.json
 └── ssh/
     └── config.d/
         └── fleet.conf    # lab hosts: IPs, usernames, jump hosts
@@ -88,6 +94,12 @@ the two configs are deep-merged with jq into generated real files at
 `~/.config/opencode/opencode.jsonc` and `~/.claude/settings.json` — marked
 "generated", do not edit. Without the private repo, the public configs are
 symlinked as-is.
+
+OpenClaw is handled differently: `install/openclaw-config.sh` applies
+`openclaw/providers.patch.json5` with `openclaw config patch --file`, a
+deep-merge that never replaces the whole local config and never sets the
+default model. Credentials stay in OpenClaw/OpenCode auth stores or local
+0600 secret files, never in either repo.
 
 The Claude merge differs from the opencode one in two ways, both forced by
 Claude Code:
@@ -147,6 +159,7 @@ git -C ~/dotfiles pull
 # or granular:
 ./install/opencode-config.sh    # regenerate merged opencode config
 ./install/claude-config.sh      # regenerate merged Claude Code config
+./install/openclaw-config.sh    # apply private OpenClaw provider patch
 ./install/link.sh               # pick up newly added mappings
 ./install/yazi-packages.sh      # install packages pinned in config/yazi/package.toml
 ./install/tools.sh              # only when you want tool upgrades
