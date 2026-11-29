@@ -157,6 +157,13 @@ if ! sync_private_repo; then
 fi
 
 # ---------------------------------------------------------------------------
+# Stage 4b: record where the checkouts live (machine-local, not committed)
+# ---------------------------------------------------------------------------
+# shellcheck source=install/locations.sh
+source "$INSTALL_DIR/locations.sh"
+locations_main
+
+# ---------------------------------------------------------------------------
 # Stage 5: link configs + tpm + ssh fragments
 # ---------------------------------------------------------------------------
 # shellcheck source=install/link.sh

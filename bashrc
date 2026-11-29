@@ -84,6 +84,13 @@ case $- in
     ;;
 esac
 
+# Repo locations written by the installer (machine-local, never committed).
+# Absence is normal on a fresh machine; tools fall back to ~/dotfiles.
+if [ -f "$HOME/.config/dotfiles/locations.sh" ]; then
+    # shellcheck disable=SC1091
+    . "$HOME/.config/dotfiles/locations.sh"
+fi
+
 # Machine-local overrides (gitignored, never committed); absence is normal.
 # Deliberately OUTSIDE the interactive guard: locals may carry env needed by
 # non-login shells too (e.g. apio's /snap/bin insurance).

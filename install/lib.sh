@@ -38,6 +38,11 @@ if [ -z "${DOTFILES_PRIVATE_DIR:-}" ]; then
     fi
 fi
 PRIVATE_DIR="$DOTFILES_PRIVATE_DIR"
+DOTFILES_DIR="$DOTFILES_ROOT"
+export DOTFILES_DIR DOTFILES_PRIVATE_DIR
+# Machine-local record of both paths, sourced by bashrc and read by tools that
+# must not assume ~/dotfiles. Rewritten on every install run.
+LOCATIONS_FILE="$HOME/.config/dotfiles/locations.sh"
 _PRIVATE_LAYER_SYNCED=false
 
 log()  { printf '\033[1;32m==>\033[0m %s\n' "$*"; }

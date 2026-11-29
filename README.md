@@ -191,6 +191,18 @@ colored prompt, core aliases); per-machine tweaks go into gitignored locals:
 - `~/.bash_profile.local` — sourced at the end of `~/.bash_profile`
   (nvm, pyenv, machine PATH entries belong here)
 
+The installer also writes `~/.config/dotfiles/locations.sh`, a generated
+machine-local fragment sourced by `~/.bashrc`:
+
+```sh
+export DOTFILES_DIR=/path/to/dotfiles
+export DOTFILES_PRIVATE_DIR=/path/to/dotfiles-private
+```
+
+Tools that need the checkouts (the installer, Summertime's `env` discovery,
+Claude hooks) read these variables first and fall back to `~/dotfiles` and
+`~/dotfiles-private`. Re-run `./install/locations.sh` after moving a checkout.
+
 ## FAQ
 
 **Why `--insecure-storage` for gh?**
