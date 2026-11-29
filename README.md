@@ -268,7 +268,7 @@ rm ~/.bashrc ~/.bash_profile ~/.tmux.conf ~/.config/nvim \
    ~/.config/zellij ~/.config/yazi ~/.config/opencode/opencode.jsonc  # symlinks / generated file
 ls ~ ~/.config | grep backup             # review .backup.<timestamp> files,
                                          # restore any you want back
-rm -rf ~/src/workflow/dotfiles-private  # private layer clone (or ~/dotfiles-private)
+rm -rf ~/src/infrastructure/dotfiles-private  # private layer clone (or its sibling)
 gh auth logout --hostname github.com     # drop the gh token
 ```
 
