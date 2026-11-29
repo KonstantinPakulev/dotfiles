@@ -55,7 +55,8 @@ What it does, in order:
    `~/.ssh/config`, registers the key via gh on first use.
 4. **Private layer** — clones/pulls
    [`dotfiles-private`](https://github.com/KonstantinPakulev/dotfiles-private)
-   into `~/dotfiles-private`; skipped with a warning when unavailable.
+   next to this repo (or `~/dotfiles-private`); skipped with a warning when
+   unavailable. Override the location with `DOTFILES_PRIVATE_DIR`.
 5. **Links** — symlinks the table above into `$HOME`, clones tpm, and wires
    the private ssh fragments. Existing files are
    never silently overwritten: you get `[b]ackup/[d]iff/[k]eep/[A]ll/[q]uit`
@@ -89,7 +90,8 @@ dotfiles-private/
         └── fleet.conf    # lab hosts: IPs, usernames, jump hosts
 ```
 
-When the installer finds that repo (it clones/pulls it to `~/dotfiles-private`),
+When the installer finds that repo (it clones/pulls it next to this repo, or to
+`~/dotfiles-private` when this repo lives at `~/dotfiles`),
 the two configs are deep-merged with jq into generated real files at
 `~/.config/opencode/opencode.jsonc` and `~/.claude/settings.json` — marked
 "generated", do not edit. Without the private repo, the public configs are
@@ -254,7 +256,7 @@ rm ~/.bashrc ~/.bash_profile ~/.tmux.conf ~/.config/nvim \
    ~/.config/zellij ~/.config/yazi ~/.config/opencode/opencode.jsonc  # symlinks / generated file
 ls ~ ~/.config | grep backup             # review .backup.<timestamp> files,
                                          # restore any you want back
-rm -rf ~/dotfiles-private               # private layer clone
+rm -rf ~/src/workflow/dotfiles-private  # private layer clone (or ~/dotfiles-private)
 gh auth logout --hostname github.com     # drop the gh token
 ```
 

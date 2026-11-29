@@ -7,7 +7,7 @@ set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
 sync_sshfs_hosts() {
-    local frag_src="$HOME/dotfiles-private/ssh/config.d"
+    local frag_src="$PRIVATE_DIR/ssh/config.d"
     local output="$HOME/.local/share/yazi/sshfs.list"
     local fragments=("$frag_src"/*.conf)
     [ -e "${fragments[0]}" ] || { log "no private SSH fragments found for SSHFS hosts (optional)"; return 0; }

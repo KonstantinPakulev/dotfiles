@@ -27,7 +27,17 @@ PKG=""
 # shellcheck disable=SC2034  # consumed by modules after source
 SUDO=""
 
-PRIVATE_DIR="$HOME/dotfiles-private"
+# The private companion normally sits next to this repo (for example
+# ~/src/workflow/dotfiles-private); fall back to the historical ~/dotfiles-private
+# location. Override with DOTFILES_PRIVATE_DIR when it lives elsewhere.
+if [ -z "${DOTFILES_PRIVATE_DIR:-}" ]; then
+    if [ -d "$(dirname "$DOTFILES_ROOT")/dotfiles-private/.git" ]; then
+        DOTFILES_PRIVATE_DIR="$(dirname "$DOTFILES_ROOT")/dotfiles-private"
+    else
+        DOTFILES_PRIVATE_DIR="$HOME/dotfiles-private"
+    fi
+fi
+PRIVATE_DIR="$DOTFILES_PRIVATE_DIR"
 _PRIVATE_LAYER_SYNCED=false
 
 log()  { printf '\033[1;32m==>\033[0m %s\n' "$*"; }
