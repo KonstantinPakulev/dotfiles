@@ -32,8 +32,8 @@ XDG — so `config/claude/` deploys there instead.
 ## Quickstart
 
 ```bash
-git clone git@github.com:KonstantinPakulev/dotfiles ~/dotfiles
-cd ~/dotfiles
+git clone git@github.com:KonstantinPakulev/dotfiles ~/src/infrastructure/dotfiles
+cd ~/src/infrastructure/dotfiles
 ./install.sh              # interactive
 ./install.sh --yes        # non-interactive (containers, CI)
 ./install.sh --proxy=http://localhost:8888   # route downloads through a proxy
@@ -156,7 +156,7 @@ never be accidentally committed.
 ## Updating
 
 ```bash
-git -C ~/dotfiles pull
+git -C ~/src/infrastructure/dotfiles pull
 ./install.sh                    # idempotent; re-syncs the private layer itself
 # or granular:
 ./install/opencode-config.sh    # regenerate merged opencode config
