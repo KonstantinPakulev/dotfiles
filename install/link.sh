@@ -19,6 +19,8 @@ MAPPINGS=(
     "config/nvim|$HOME/.config/nvim"
     "config/zellij|$HOME/.config/zellij"
     "config/yazi|$HOME/.config/yazi"
+    "skills|$HOME/.claude/skills"
+    "skills|$HOME/.config/opencode/skills"
 )
 
 link_mapping() {

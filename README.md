@@ -14,6 +14,7 @@ tmux/nvim/zellij configs — all idempotent, safe to re-run any time.
 | `config/nvim/`                     | `~/.config/nvim` (symlink)             |
 | `config/zellij/`                   | `~/.config/zellij` (symlink)           |
 | `config/yazi/`                     | `~/.config/yazi` (symlink; plugin contents ignored) |
+| `skills/`                          | `~/.claude/skills` and `~/.config/opencode/skills` (symlink) |
 | `config/opencode/opencode.jsonc`   | `~/.config/opencode/opencode.jsonc` (generated, see below) |
 | `config/claude/settings.json`      | `~/.claude/settings.json` (generated, see below) |
 | (private) `openclaw/providers.patch.json5` | `~/.openclaw/openclaw.json` (deep-merged, see below) |
@@ -21,6 +22,9 @@ tmux/nvim/zellij configs — all idempotent, safe to re-run any time.
 Everything under `config/<app>/` mirrors the XDG layout: it deploys to
 `~/.config/<app>/`. Claude Code is the exception — it reads `~/.claude/`, not
 XDG — so `config/claude/` deploys there instead.
+
+`skills/` is not app config: it is linked into both `~/.claude/skills` and
+`~/.config/opencode/skills`, so one skill serves both harnesses.
 
 ## Prerequisites
 
