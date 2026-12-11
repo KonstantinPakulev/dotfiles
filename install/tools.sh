@@ -360,7 +360,23 @@ install_fonts() {
 }
 
 install_opencode_bin() {
-    command -v opencode >/dev/null 2>&1 && { log "opencode already installed: $(opencode --version 2>/dev/null || echo '?')"; return; }
+    # The V2 installer is its own distribution channel: V1's `opencode upgrade`
+    # tops out at the last V1 release, so an existing V1 install has to be
+    # replaced by re-running the V2 installer, never skipped as "already
+    # installed" (that is how hosts got stuck on 1.x).
+    if command -v opencode >/dev/null 2>&1; then
+        local installed major
+        # || true: a broken binary must fall through to reinstall, not abort the
+        # whole run under set -e/pipefail.
+        installed=$(opencode --version 2>/dev/null | awk '{print $NF}' || true)
+        major="${installed#v}"
+        major="${major%%.*}"
+        if [ "$major" = "2" ]; then
+            log "opencode already installed: v${installed#v}"
+            return
+        fi
+        warn "opencode ${installed:-?} is not v2 — replacing with v2"
+    fi
     # --no-modify-path is essential: PATH lives in our bashrc, and the installer
     # must not write into the symlinked ~/.bashrc.
     log "Installing opencode (--no-modify-path)..."
