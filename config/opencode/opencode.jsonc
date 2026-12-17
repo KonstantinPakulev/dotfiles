@@ -119,7 +119,7 @@
     { "action": "read", "resource": "*.env.secrets", "effect": "deny" },
     { "action": "read", "resource": "~/.ssh/id_*", "effect": "deny" },
     { "action": "shell", "resource": "*.env.secrets*", "effect": "deny" },
-    { "action": "shell", "resource": "rm -rf /*", "effect": "deny" }
+    { "action": "shell", "resource": "rm -rf /*", "effect": "ask" }
   ],
   "compaction": {
     "auto": true,
