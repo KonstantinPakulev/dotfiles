@@ -185,14 +185,7 @@ source "$INSTALL_DIR/opencode-config.sh"
 opencode_config_main
 
 # ---------------------------------------------------------------------------
-# Stage 8: deploy Claude Code config (merge private layer when present)
-# ---------------------------------------------------------------------------
-# shellcheck source=install/claude-config.sh
-source "$INSTALL_DIR/claude-config.sh"
-claude_config_main
-
-# ---------------------------------------------------------------------------
-# Stage 9: apply OpenClaw provider patch (private layer, no credentials)
+# Stage 8: apply OpenClaw provider patch (private layer, no credentials)
 # ---------------------------------------------------------------------------
 # shellcheck source=install/openclaw-config.sh
 source "$INSTALL_DIR/openclaw-config.sh"

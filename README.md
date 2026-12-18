@@ -1,8 +1,32 @@
 # dotfiles
 
 Personal machine bootstrap and config management. One command sets up a new
-machine: developer tools, GitHub authentication (gh CLI + SSH), opencode,
+machine: developer tools, GitHub authentication (gh CLI + SSH), OpenCode,
 tmux/nvim/zellij configs — all idempotent, safe to re-run any time.
+
+Dotfiles owns **host presence and machine maintenance**: host tools, host
+OpenCode config, and host skills (including future machine health-check agents
+and skills). The host is OpenCode-only; Claude Code host installation and
+config are retired.
+
+## Ownership
+
+| Owner | Responsibility |
+|---|---|
+| `dotfiles` | Host presence: host shell/tools, host OpenCode config/skills, machine-maintenance agents/skills. |
+| `coordinator` | Shared agent runtime layer (`/opt/agent`), sanitized public common OpenCode config and orchestration skills, role profiles, pinned CLI versions. |
+| component repos | Project `AGENTS.md`, `.agents/skills/`, project MCP config and repo tooling. |
+| broker / fleet #4 | Per-task credentials, provider/model config and routing, GitHub App tokens, task specs. |
+
+Anything in `dotfiles-private` (providers, proxy/machine values, SSH config,
+auth stores, legacy Claude memory/settings, OpenClaw wiring) is **host-only and
+never exported**. There is no build-time dotfiles export for containers and no
+dotfiles runtime install inside agent containers. Provider/model definitions
+and credentials are deferred to fleet #4; the shared agent layer stays
+public-only for now.
+
+See the fleet decision:
+[Shared agent runtime layer](https://github.com/KonstantinPakulev/fleet/blob/main/notes/decisions/agent-runtime-layer.md).
 
 ## Managed files
 
@@ -14,17 +38,17 @@ tmux/nvim/zellij configs — all idempotent, safe to re-run any time.
 | `config/nvim/`                     | `~/.config/nvim` (symlink)             |
 | `config/zellij/`                   | `~/.config/zellij` (symlink)           |
 | `config/yazi/`                     | `~/.config/yazi` (symlink; plugin contents ignored) |
-| `skills/`                          | `~/.claude/skills` and `~/.config/opencode/skills` (symlink) |
+| `skills/`                          | `~/.agents/skills` (symlink)           |
 | `config/opencode/opencode.jsonc`   | `~/.config/opencode/opencode.jsonc` (generated, see below) |
-| `config/claude/settings.json`      | `~/.claude/settings.json` (generated, see below) |
 | (private) `openclaw/providers.patch.json5` | `~/.openclaw/openclaw.json` (deep-merged, see below) |
 
 Everything under `config/<app>/` mirrors the XDG layout: it deploys to
-`~/.config/<app>/`. Claude Code is the exception — it reads `~/.claude/`, not
-XDG — so `config/claude/` deploys there instead.
+`~/.config/<app>/`.
 
-`skills/` is not app config: it is linked into both `~/.claude/skills` and
-`~/.config/opencode/skills`, so one skill serves both harnesses.
+`skills/` is not app config: it is linked to the canonical `~/.agents/skills`
+path, which OpenCode reads directly. Container layouts also keep a
+`~/.claude/skills` compatibility adapter, but the host needs only the canonical
+link.
 
 ## Prerequisites
 
@@ -67,9 +91,8 @@ What it does, in order:
    per file. Backups land next to the original as `<name>.backup.<timestamp>`.
 6. **Yazi packages** — installs the pinned `sshfs.yazi` plugin from
    `config/yazi/package.toml` via `install/yazi-packages.sh`.
-7. **opencode config** — see below.
-8. **Claude Code config** — same mechanism, see below.
-9. **OpenClaw provider config** — applies the private repo's
+7. **OpenCode config** — see below.
+8. **OpenClaw provider config** — applies the private repo's
    `openclaw/providers.patch.json5` with `openclaw config patch --file`.
    Skips cleanly when OpenClaw or the patch is absent.
 
@@ -85,8 +108,7 @@ live in the **private companion repo**
 dotfiles-private/
 ├── opencode/
 │   └── opencode.jsonc    # private counterpart: providers, permissions
-├── claude/
-│   └── settings.json     # private counterpart: model, theme, plugins
+├── claude/               # legacy host-only archive (memory/settings); not deployed
 ├── openclaw/
 │   └── providers.patch.json5  # provider wiring, patched into openclaw.json
 └── ssh/
@@ -94,59 +116,19 @@ dotfiles-private/
         └── fleet.conf    # lab hosts: IPs, usernames, jump hosts
 ```
 
-When the installer finds that repo (it clones/pulls it next to this repo, or to
-`~/dotfiles-private` when this repo lives at `~/dotfiles`),
-the two configs are deep-merged with jq into generated real files at
-`~/.config/opencode/opencode.jsonc` and `~/.claude/settings.json` — marked
-"generated", do not edit. Without the private repo, the public configs are
-symlinked as-is.
+All private-layer material is host-only and never exported to containers.
+
+When the installer finds the repo (it clones/pulls it next to this repo, or to
+`~/dotfiles-private` when this repo lives at `~/dotfiles`), the public and
+private OpenCode configs are deep-merged with jq into the generated real file
+`~/.config/opencode/opencode.jsonc` — marked "generated", do not edit. Without
+the private repo, the public config is symlinked as-is.
 
 OpenClaw is handled differently: `install/openclaw-config.sh` applies
 `openclaw/providers.patch.json5` with `openclaw config patch --file`, a
 deep-merge that never replaces the whole local config and never sets the
 default model. Credentials stay in OpenClaw/OpenCode auth stores or local
 0600 secret files, never in either repo.
-
-The Claude merge differs from the opencode one in two ways, both forced by
-Claude Code:
-
-- `settings.json` is **strict JSON**, so the "generated" marker is a top-level
-  `"//"` key rather than a `//` comment line. A malformed settings file silently
-  disables every setting in it, so the script validates before installing.
-- its interesting keys are **arrays** (`permissions.allow`/`deny`/`ask`). jq's
-  `*` replaces arrays rather than unioning them, so the filter concatenates them
-  explicitly — otherwise the private layer's short list would wipe the public one.
-
-**The proxy is not stored in either repo.** `http://127.0.0.1:8888` is only
-correct on the machine running that proxy, and the private repo is shared across
-machines too. Instead `install/claude-config.sh` injects `env.HTTP_PROXY` (and
-the three case/scheme variants) from `--proxy=<url>` at generation time — the
-same flag every other stage takes. The generated file lives outside any repo, so
-it can hold a value the repos must not:
-
-```bash
-./install/claude-config.sh --proxy=http://127.0.0.1:8888   # this machine
-./install/claude-config.sh                                 # no proxy, no env block
-```
-
-One caveat where a dev container bind-mounts `~/.claude` (as the Summertime
-`develop` service does): the host and the container then share **one**
-`settings.json`, so they also share one proxy value — it is not per-environment.
-That is fine only while the same URL is valid on both sides. In Summertime it is:
-the vpn service publishes `8888` to the host, and `develop` shares the vpn network
-namespace, so `127.0.0.1:8888` reaches the same tinyproxy either way. If the two
-ever need different addresses, this scheme cannot express it and the proxy has to
-move to something evaluated per-environment (a shell export, say).
-
-Note also that these `env` vars reach Claude Code's process tree only — not
-code-server, not your interactive shells, not anything else in the container or
-on the host. Requests from Claude Code (including a host-run one, since it reads
-the same bind-mounted file) go through the proxy; everything else does not.
-
-Note that Claude Code writes to `~/.claude/settings.json` itself (`/config`
-toggles such as theme and model, and user-scope "don't ask again"). Those writes
-are overwritten the next time the script runs — promote anything worth keeping
-into `config/claude/settings.json` or the private layer first.
 
 SSH fragments work differently — no merging, pure registration: the
 installer symlinks `ssh/config.d/*.conf` into `~/.ssh/config.d/` and
@@ -164,7 +146,6 @@ git -C ~/src/infrastructure/dotfiles pull
 ./install.sh                    # idempotent; re-syncs the private layer itself
 # or granular:
 ./install/opencode-config.sh    # regenerate merged opencode config
-./install/claude-config.sh      # regenerate merged Claude Code config
 ./install/openclaw-config.sh    # apply private OpenClaw provider patch
 ./install/link.sh               # pick up newly added mappings
 ./install/yazi-packages.sh      # install packages pinned in config/yazi/package.toml
@@ -203,8 +184,8 @@ export DOTFILES_DIR=/path/to/dotfiles
 export DOTFILES_PRIVATE_DIR=/path/to/dotfiles-private
 ```
 
-Tools that need the checkouts (the installer, Summertime's `env` discovery,
-Claude hooks) read these variables first and fall back to `~/dotfiles` and
+Tools that need the checkouts (the installer, Summertime's `env` discovery)
+read these variables first and fall back to `~/dotfiles` and
 `~/dotfiles-private`. Re-run `./install/locations.sh` after moving a checkout.
 
 ## FAQ
@@ -269,7 +250,8 @@ deletes files without you looking at them:
 
 ```bash
 rm ~/.bashrc ~/.bash_profile ~/.tmux.conf ~/.config/nvim \
-   ~/.config/zellij ~/.config/yazi ~/.config/opencode/opencode.jsonc  # symlinks / generated file
+   ~/.config/zellij ~/.config/yazi ~/.config/opencode/opencode.jsonc \
+   ~/.agents/skills  # symlinks / generated file
 ls ~ ~/.config | grep backup             # review .backup.<timestamp> files,
                                          # restore any you want back
 rm -rf ~/src/infrastructure/dotfiles-private  # private layer clone (or its sibling)
@@ -278,6 +260,9 @@ gh auth logout --hostname github.com     # drop the gh token
 
 ## Security notes
 
+- Private-layer material (`dotfiles-private/**`: SSH config/keys, Claude
+  memory/settings, provider definitions, OpenClaw wiring, auth stores) stays
+  host-only and is never exported to the shared agent layer or containers.
 - GitHub host keys are pinned from `api.github.com/meta` before first SSH
   contact; hardcoded fallback constants should match
   [GitHub's published fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints).
