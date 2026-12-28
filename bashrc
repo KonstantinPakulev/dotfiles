@@ -9,6 +9,10 @@ case "$PATH" in
     *) export PATH="$HOME/.local/bin:$PATH" ;;
 esac
 case "$PATH" in
+    "$HOME/.local/share/nvim/mason/bin":*) ;;
+    *) export PATH="$HOME/.local/share/nvim/mason/bin:$PATH" ;;
+esac
+case "$PATH" in
     "$HOME/.opencode/bin":*) ;;
     *) export PATH="$HOME/.opencode/bin:$PATH" ;;
 esac
@@ -17,6 +21,7 @@ esac
 # Stock macOS sshd sessions start with none (Darwin has no locale
 # infrastructure), so tmux transcodes every non-ASCII glyph to '_'.
 [ -n "${LANG:-}" ] || export LANG=en_US.UTF-8
+[ -n "${EDITOR:-}" ] || export EDITOR=nvim
 
 # Homebrew ncurses: terminfo entries (tmux-*) missing from the macOS system db
 for _d in /usr/local/opt/ncurses/bin /opt/homebrew/opt/ncurses/bin; do
