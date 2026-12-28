@@ -1,0 +1,12 @@
+.git
+.github
+README.md
+install
+install.sh
+skills
+config/opencode
+config/nvim/lazy-lock.json
+config/yazi/plugins
+config/yazi/flavors
+config/zellij/layouts/*
+!config/zellij/layouts/.gitkeep
