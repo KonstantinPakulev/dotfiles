@@ -29,11 +29,46 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Read dotfiles latest signature
+        id: dotfiles_before
+        run: |
+          ref=ghcr.io/konstantinpakulev/dotfiles:latest
+          sig=""
+          if docker buildx imagetools inspect "$ref" >/dev/null 2>&1; then
+            sig="$(docker buildx imagetools inspect "$ref" --format '{{json .Image}}' \
+              | jq -Sc 'del(.created, .history)' | sha256sum | cut -d' ' -f1)"
+          fi
+          echo "signature=$sig" >> "$GITHUB_OUTPUT"
       - uses: docker/build-push-action@v6
         with:
           context: .
           file: container/Dockerfile
           push: true
           tags: |
-            ghcr.io/konstantinpakulev/dotfiles:latest
             ghcr.io/konstantinpakulev/dotfiles:${{ github.sha }}
+      - name: Publish dotfiles latest when content changed
+        id: dotfiles_publish
+        run: |
+          set -euo pipefail
+          ref=ghcr.io/konstantinpakulev/dotfiles:${{ github.sha }}
+          new_sig="$(docker buildx imagetools inspect "$ref" --format '{{json .Image}}' \
+            | jq -Sc 'del(.created, .history)' | sha256sum | cut -d' ' -f1)"
+          if [ "$new_sig" = "${{ steps.dotfiles_before.outputs.signature }}" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          docker buildx imagetools create \
+            -t ghcr.io/konstantinpakulev/dotfiles:latest \
+            "$ref"
+          digest="$(docker buildx imagetools inspect ghcr.io/konstantinpakulev/dotfiles:latest \
+            --format '{{json .Manifest}}' | jq -r .digest)"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: Dispatch workspace rebuild
+        if: steps.dotfiles_publish.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.SUMMERTIME_DISPATCH_TOKEN }}
+        run: |
+          gh api repos/KonstantinPakulev/Summertime/dispatches --input - <<EOF
+          {"event_type":"upstream-image","client_payload":{"image":"dotfiles","digest":"${{ steps.dotfiles_publish.outputs.digest }}"}}
+          EOF
