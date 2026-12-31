@@ -20,6 +20,8 @@ MAPPINGS=(
     "config/zellij|$HOME/.config/zellij"
     "config/yazi|$HOME/.config/yazi"
     "skills|$HOME/.agents/skills"
+    "docker/config.json|$HOME/.docker/config.json"
+    "docker/docker-credential-ghcr|$HOME/.local/bin/docker-credential-ghcr"
 )
 
 link_mapping() {

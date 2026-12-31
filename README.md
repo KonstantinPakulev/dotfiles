@@ -39,6 +39,8 @@ See the fleet decision:
 | `config/zellij/`                   | `~/.config/zellij` (symlink)           |
 | `config/yazi/`                     | `~/.config/yazi` (symlink; plugin contents ignored) |
 | `skills/`                          | `~/.agents/skills` (symlink)           |
+| `docker/config.json`               | `~/.docker/config.json` (symlink)      |
+| `docker/docker-credential-ghcr`    | `~/.local/bin/docker-credential-ghcr` (symlink) |
 | `config/opencode/opencode.jsonc`   | `~/.config/opencode/opencode.jsonc` (generated, see below) |
 | (private) `openclaw/providers.patch.json5` | `~/.openclaw/openclaw.json` (deep-merged, see below) |
 
